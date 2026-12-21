@@ -1,0 +1,39 @@
+ShopSphere | Advanced Databases | Group 5
+Windows grading guide
+
+1. Install prerequisites
+Use Windows 10/11 x64, Docker Desktop running Linux containers, Python 3.11 or 3.12 with the Windows py launcher, and MongoDB Shell (mongosh) on PATH. Restart Windows after installation if requested. Allow internet access for Docker image downloads. No local PostgreSQL or Redis installation is needed.
+
+2. Extract and run
+Right-click the ZIP, choose Extract All and use a new writable folder such as C:\ShopSphere. Open the folder containing this help.txt and compose.yaml. Start Docker Desktop and wait for the engine. Double-click RUN.cmd. Use this launcher for both first setup and later starts. Ignore the numbered database-only launchers.
+
+The first run checks the supplied files, creates private passwords in .env, starts Docker services, restores the seed data and prepares the portal schema. Allow several minutes. Keep the console open. Subsequent starts use the same folder and Docker volumes.
+
+3. Check the application
+Admin     http://localhost:8000/
+Customer  http://localhost:8012/
+Database  http://localhost:5050/
+
+Open Admin and check Overview. In Products, add a sample product with stock. In Customer, select the matching warehouse and refresh Shop. Use Include lab products to browse all seed products. Create an account using a fictional address such as student@example.com and a strong test password. Read the six-digit demo code from the RUN console and enter it in the browser. This grading mode uses local MongoDB and console OTP. It requires no Gmail or Atlas credentials. Use sample data only. Admin access is local and has no login.
+
+Add a product to the cart, choose Cash on Delivery and submit a sample order. In Admin select Orders > Manage to confirm, process, assign a rider and dispatch. Check tracking in Customer > Orders. Payments are simulated.
+
+4. Inspect databases
+Open PowerShell in this folder. Run each command separately.
+  py -3 --version
+  mongosh --version
+  docker compose version
+  docker ps
+For pgAdmin use admin@shopsphere.com and ADMIN_PASSWORD from the generated .env. Register a server named ShopSphere with host postgres, port 5432, database shopsphere, user shopsphere and password DB_PASSWORD from .env. In Query Tool run
+  SELECT id, stage, subtotal FROM portal.purchases ORDER BY id DESC LIMIT 10;
+MongoDB Shell
+  mongosh "mongodb://127.0.0.1:27017/shopsphere?directConnection=true&readPreference=secondaryPreferred"
+  show collections
+  db.products.countDocuments()
+  exit
+
+5. Stop and restart
+Press Ctrl+C in the RUN window. To stop database containers without deleting data, double-click STOP.cmd. Restart Docker Desktop and RUN.cmd to resume. Keep .env private and keep the Docker volumes.
+
+Troubleshooting
+If a command is missing, install its prerequisite and reopen the terminal. If Docker cannot connect, wait for Docker Desktop. Free ports 5050, 5432, 6379, 8000, 8010, 8012 and 27017-27019 before startup. Stop any earlier ShopSphere instance first. Never run from the ZIP. If the first restore was interrupted, keep the console error and original folder. Stop the project's services with STOP.cmd before retrying from a fresh extraction. Do not delete existing database volumes.
